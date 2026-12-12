@@ -74,6 +74,8 @@ Run `./uninstall.sh` as root. It removes only the two installed modules. The set
 
 **Error ERR010 or ERR011.** No credits or not enough credits.
 
+**Error ERR028.** Two alerts to the same number inside your account's duplicate window. The module waits 11 seconds and sends once more; a second ERR028 is reported as a failure.
+
 ## Tested on
 
 Unit tests only (`prove -l t`, Perl core modules). It has not yet been tested on a real WHM server.

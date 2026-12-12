@@ -35,6 +35,7 @@ my %ASCII_MAP = (
 my $ASCII_MAP_RE = '[' . join( '', map { sprintf( '\\x{%04X}', ord $_ ) } keys %ASCII_MAP ) . ']';
 
 sub _now { return time }
+sub _sleep { return sleep $_[0] }
 
 sub _log_path   { return $ENV{KWTSMS_WHM_LOG}   || $DEFAULT_LOG }
 sub _state_path { return $ENV{KWTSMS_WHM_STATE} || $DEFAULT_STATE }
@@ -225,10 +226,19 @@ sub _deliver {
         }
     );
 
-    my $res = _post( $API_URL, $json );
-    my $data = ( ref $res eq 'HASH' && defined $res->{content} && length $res->{content} )
-      ? eval { JSON::PP::decode_json( $res->{content} ) }
-      : undef;
+    my ( $res, $data );
+    for my $try ( 1 .. 2 ) {
+        $res  = _post( $API_URL, $json );
+        $data = ( ref $res eq 'HASH' && defined $res->{content} && length $res->{content} )
+          ? eval { JSON::PP::decode_json( $res->{content} ) }
+          : undef;
+
+        # ERR028 (same number too soon) rejects the whole request and sends nothing:
+        # wait out the account window (default 10 s) once, then send again.
+        last unless $try == 1 && ref $data eq 'HASH' && ( $data->{code} || '' ) eq 'ERR028';
+        _log( $live, $numbers, $pages, 'RETRY', 'code=ERR028' );
+        _sleep(11);
+    }
 
     if ( ref $data ne 'HASH' || !defined $data->{result} ) {
         my $status = ( ref $res eq 'HASH' && $res->{status} ) ? $res->{status} : 0;
@@ -250,10 +260,6 @@ sub _deliver {
 
     my $code = defined $data->{code}        ? $data->{code}        : 'ERR';
     my $desc = defined $data->{description} ? $data->{description} : 'unknown error';
-    if ( $code eq 'ERR028' ) {    # duplicate protection: the earlier copy was sent
-        _log( $live, $numbers, $pages, 'DUPLICATE', "code=$code" );
-        return 1;
-    }
     _log( $live, $numbers, $pages, 'ERROR', "code=$code" );
     die "kwtSMS $code: $desc\n";
 }

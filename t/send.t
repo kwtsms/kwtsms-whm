@@ -114,12 +114,28 @@ eval { mk()->send };
 like( $@, qr/^kwtSMS ERR003: Authentication error/, 'ERR reply dies with code and description' );
 like( logtext(), qr/result=ERROR code=ERR003/, 'error logged' );
 
+my @slept;
+{
+    no warnings 'redefine';
+    *Cpanel::iContact::Provider::KwtSMS::_sleep = sub { push @slept, $_[0]; return $_[0] };
+}
 reset_state();
-$reply = err_reply( 'ERR028', 'Duplicate' );
+my @seq = ( err_reply( 'ERR028', 'Too soon' ), ok_reply() );
+$reply = sub { shift @seq };
 my $r = eval { mk()->send };
-is( $@, '', 'ERR028 does not die' );
-ok( $r, 'ERR028 returns true' );
-like( logtext(), qr/result=DUPLICATE code=ERR028/, 'ERR028 logged' );
+is( $@, '', 'ERR028 then OK does not die' );
+ok( $r, 'ERR028 then OK returns true' );
+is( scalar @calls, 2, 'ERR028 retried once' );
+is_deeply( \@slept, [11], 'waited 11 s before the retry' );
+like( logtext(), qr/result=RETRY code=ERR028.*\n.*result=OK/, 'retry and OK logged' );
+
+reset_state();
+@slept = ();
+$reply = err_reply( 'ERR028', 'Too soon' );
+eval { mk()->send };
+like( $@, qr/^kwtSMS ERR028: Too soon/, 'ERR028 twice dies' );
+is( scalar @calls, 2, 'only one retry' );
+like( logtext(), qr/result=ERROR code=ERR028/, 'second ERR028 logged as error' );
 
 reset_state();
 $reply = { success => '', status => 599, reason => 'Internal Exception', content => 'Could not connect' };

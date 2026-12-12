@@ -47,7 +47,7 @@ sub normalize_numbers {
         $n =~ s/[+\s\-.()\[\]]//g;
         next unless $n =~ /^\d+$/;
         if ( length($n) == 8 ) { $n = '965' . $n }
-        else                   { $n =~ s/^00// }
+        else                   { $n =~ s/^0+// }
         next unless $n =~ /^\d{8,15}$/;
         next if $seen{$n}++;
         push @out, $n;

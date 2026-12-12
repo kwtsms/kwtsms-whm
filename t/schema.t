@@ -34,6 +34,7 @@ sub persian { my $s = shift; $s =~ tr/0-9/\x{06F0}-\x{06F9}/; $s }
 is( $ph->('96500000001'), '96500000001', 'plain number' );
 is( $ph->('+96500000001'), '96500000001', 'plus stripped' );
 is( $ph->('0096500000001'), '96500000001', '00 stripped' );
+is( $ph->('00096500000001'), '96500000001', 'all leading zeros stripped' );
 is( $ph->('965 0000 0001'), '96500000001', 'spaces stripped' );
 is( $ph->('+965-0000-0001'), '96500000001', 'dashes stripped' );
 is( $ph->('(965) 00000001'), '96500000001', 'brackets stripped' );
