@@ -1,0 +1,82 @@
+#!/usr/bin/perl
+#
+# kwtsms-whm-test: send one test alert through the kwtSMS contact provider,
+# using the settings saved in WHM (/etc/wwwacct.conf and the .shadow file).
+# Run as root, ideally with cPanel's perl:
+#   /usr/local/cpanel/3rdparty/bin/perl bin/kwtsms-whm-test [--lib DIR]
+# Read-only on the settings. The password is never printed.
+
+use strict;
+use warnings;
+use Sys::Hostname ();
+
+my @libs = ( '/var/cpanel/perl', '/usr/local/cpanel' );
+my @argv = @ARGV;
+while (@argv) {
+    my $a = shift @argv;
+    if ( $a eq '--lib' && @argv ) { unshift @libs, shift @argv }
+    elsif ( $a eq '-h' || $a eq '--help' ) {
+        print "Usage: kwtsms-whm-test [--lib DIR]\n"
+          . "Sends \"kwtSMS for WHM test from <hostname>\" to the recipients saved in WHM Basic Setup.\n"
+          . "Sends with test=1 (nothing delivered) unless \"send real SMS\" is checked.\n"
+          . "--lib DIR adds a module directory (for a checkout or tests).\n";
+        exit 0;
+    }
+    else { die "Unknown option: $a (try --help)\n" }
+}
+unshift @INC, @libs;
+
+die "Run as root.\n" if $> != 0;
+
+sub load_conf {
+    my ($path) = @_;
+    my %c;
+    open( my $fh, '<', $path ) or return \%c;
+    while ( my $line = <$fh> ) {
+        chomp $line;
+        next if $line =~ /^\s*(?:#|$)/;
+        $c{$1} = $2 if $line =~ /^\s*([A-Za-z0-9_]+)\s+(.*?)\s*$/;
+    }
+    close $fh;
+    return \%c;
+}
+
+my $conf = { %{ load_conf('/etc/wwwacct.conf') }, %{ load_conf('/etc/wwwacct.conf.shadow') } };
+$conf->{$_} = '' for grep { !defined $conf->{$_} } qw(CONTACTKWTSMS KWTSMSUSERNAME KWTSMSPASSWORD);
+
+my @to = grep { length } split /[,;\s]+/, $conf->{CONTACTKWTSMS};
+die "No recipient numbers saved: set the kwtSMS recipient field in WHM > Basic Setup.\n" unless @to;
+die "API username or password missing: set them in WHM > Basic Setup.\n"
+  unless length $conf->{KWTSMSUSERNAME} && length $conf->{KWTSMSPASSWORD};
+
+require Cpanel::iContact::Provider::KwtSMS;
+
+my $host = Sys::Hostname::hostname();
+my $text = "kwtSMS for WHM test from $host";
+my $live = ( $conf->{KWTSMSLIVE} && $conf->{KWTSMSLIVE} ne '0' ) ? 1 : 0;
+
+my $self = bless {
+    contact => {
+        map { $_ => $conf->{$_} }
+          grep { defined $conf->{$_} } qw(KWTSMSUSERNAME KWTSMSPASSWORD KWTSMSSENDER KWTSMSLIVE KWTSMSMAXPAGES KWTSMSHOURLYCAP)
+    },
+    args => { subject => 'Test', text_body => \$text, to => \@to },
+}, 'Cpanel::iContact::Provider::KwtSMS';
+
+if ($live) {
+    print "LIVE MODE: a real SMS will be sent and credits used.\n";
+}
+else {
+    print "TEST MODE: the request is sent with test=1, nothing is delivered.\n"
+      . "Tick \"send real SMS\" in WHM > Basic Setup to deliver.\n";
+}
+print 'To: ' . join( ',', map { length($_) >= 8 ? substr( $_, 0, 3 ) . '****' . substr( $_, -4 ) : '****' } @to ) . "\n";
+
+my $ok = eval { $self->send };
+if ($ok) {
+    print "OK: accepted by kwtSMS. See /var/log/kwtsms-whm.log\n";
+    exit 0;
+}
+my $err = $@ || "unknown error\n";
+print STDERR "FAILED: $err";
+exit 1;

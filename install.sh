@@ -1,0 +1,63 @@
+#!/bin/bash
+# Install kwtSMS for WHM: copies the two Perl modules into cPanel's site-local tree.
+set -euo pipefail
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Run as root." >&2
+    exit 1
+fi
+
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DEST=/var/cpanel/perl/Cpanel/iContact/Provider
+
+if [ -x /usr/local/cpanel/3rdparty/bin/perl ]; then
+    PERL=/usr/local/cpanel/3rdparty/bin/perl
+else
+    PERL="$(command -v perl || true)"
+fi
+if [ -z "$PERL" ]; then
+    echo "No perl found." >&2
+    exit 1
+fi
+echo "Using perl: $PERL"
+
+missing=0
+for mod in HTTP::Tiny JSON::PP IO::Socket::SSL Net::SSLeay; do
+    if ! "$PERL" "-M$mod" -e1 2>/dev/null; then
+        echo "Missing Perl module in $PERL: $mod" >&2
+        missing=1
+    fi
+done
+if [ "$missing" -ne 0 ]; then
+    echo "Aborting: HTTPS to kwtSMS needs all four modules." >&2
+    exit 1
+fi
+
+install -d -m 0755 -o root -g root "$DEST" "$DEST/Schema"
+install -m 0644 -o root -g root "$SRC/lib/Cpanel/iContact/Provider/KwtSMS.pm" "$DEST/KwtSMS.pm"
+install -m 0644 -o root -g root "$SRC/lib/Cpanel/iContact/Provider/Schema/KwtSMS.pm" "$DEST/Schema/KwtSMS.pm"
+
+rollback() {
+    rm -f "$DEST/KwtSMS.pm" "$DEST/Schema/KwtSMS.pm"
+    echo "Compile check failed, the two files were removed again." >&2
+    exit 1
+}
+for f in "$DEST/Schema/KwtSMS.pm" "$DEST/KwtSMS.pm"; do
+    "$PERL" -I/var/cpanel/perl -I/usr/local/cpanel -c "$f" || rollback
+done
+
+install -d -m 0700 -o root -g root /var/cpanel/kwtsms-whm
+
+cat <<MSG
+
+kwtSMS for WHM installed.
+
+Next steps:
+  1. WHM > Basic Setup: fill in the kwtSMS fields (recipient numbers, API
+     username and password from the API page of your kwtSMS account, Sender ID).
+     Leave "send real SMS" unchecked first: that is test mode, nothing is delivered.
+  2. WHM > Server Contacts > Contact Manager: set the kwtSMS importance.
+     "High only" is recommended, every SMS costs credits.
+  3. Run the test:  $PERL $SRC/bin/kwtsms-whm-test
+  4. When the test passes, tick "send real SMS" in Basic Setup.
+MSG
