@@ -133,11 +133,6 @@ echo "Unpacked to $TARGET"
 cd "$TARGET"
 bash install.sh
 
-cat <<MSG
-
-Next steps:
-  1. WHM > Basic Setup: fill in the kwtSMS fields (leave "kwtSMS: send real SMS" Off).
-  2. WHM > Server Contacts > Contact Manager: set the kwtSMS importance ("High only" is recommended).
-  3. Test:  /usr/local/cpanel/3rdparty/bin/perl $TARGET/bin/kwtsms-whm-test
-  4. When the test passes, set "kwtSMS: send real SMS" to On in Basic Setup.
-MSG
+echo
+echo "Done. Follow the next steps printed above."
+echo "Test command: /usr/local/cpanel/3rdparty/bin/perl $TARGET/bin/kwtsms-whm-test"
