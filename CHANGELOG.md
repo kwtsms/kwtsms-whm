@@ -1,6 +1,16 @@
 # Changelog
 
-## [1.0.0] - Unreleased
+## [1.1.0]
+
+- One-line install: download `kwtsms-whm-get.sh` and run it as root. It checks the download before installing.
+- Basic Setup now lists the kwtSMS fields in a logical order: recipient numbers, API username, API password, Sender ID, send real SMS, max pages, max alerts per hour. Every field name starts with "kwtSMS".
+- "Send real SMS" is now clearly On or Off, with Off (test mode) as the default. The help text no longer talks about a checkbox.
+- The Sender ID, max pages (1) and max alerts per hour (10) show their defaults.
+- The kwtSMS logo replaces the placeholder icon in Contact Manager.
+- The test command now sends through the same code path as a real alert.
+- Upgrading: save the kwtSMS fields once in Basic Setup. Values saved by 1.0.0 keep working until you do.
+
+## [1.0.0]
 
 - First release: kwtSMS contact type for WHM Contact Manager.
 - Alerts sent as one-line ASCII SMS through the kwtSMS API, cut to a page budget (1 to 7 pages, default 1).

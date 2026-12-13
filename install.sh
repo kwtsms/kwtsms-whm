@@ -55,9 +55,9 @@ kwtSMS for WHM installed.
 Next steps:
   1. WHM > Basic Setup: fill in the kwtSMS fields (recipient numbers, API
      username and password from the API page of your kwtSMS account, Sender ID).
-     Leave "send real SMS" unchecked first: that is test mode, nothing is delivered.
+     Leave "kwtSMS: send real SMS" Off first: that is test mode, nothing is delivered.
   2. WHM > Server Contacts > Contact Manager: set the kwtSMS importance.
      "High only" is recommended, every SMS costs credits.
   3. Run the test:  $PERL $SRC/bin/kwtsms-whm-test
-  4. When the test passes, tick "send real SMS" in Basic Setup.
+  4. When the test passes, set "kwtSMS: send real SMS" to On in Basic Setup.
 MSG

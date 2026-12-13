@@ -17,7 +17,7 @@ while (@argv) {
     elsif ( $a eq '-h' || $a eq '--help' ) {
         print "Usage: kwtsms-whm-test [--lib DIR]\n"
           . "Sends \"kwtSMS for WHM test from <hostname>\" to the recipients saved in WHM Basic Setup.\n"
-          . "Sends with test=1 (nothing delivered) unless \"send real SMS\" is checked.\n"
+          . "Sends with test=1 (nothing delivered) unless \"kwtSMS: send real SMS\" is On.\n"
           . "--lib DIR adds a module directory (for a checkout or tests).\n";
         exit 0;
     }
@@ -62,7 +62,7 @@ if ($live) {
 }
 else {
     print "TEST MODE: the request is sent with test=1, nothing is delivered.\n"
-      . "Tick \"send real SMS\" in WHM > Basic Setup to deliver.\n";
+      . "Set \"kwtSMS: send real SMS\" to On in WHM > Basic Setup to deliver.\n";
 }
 print 'To: ' . join( ',', map { length($_) >= 8 ? substr( $_, 0, 3 ) . '****' . substr( $_, -4 ) : '****' } @to ) . "\n";
 
