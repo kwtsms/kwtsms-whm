@@ -27,6 +27,19 @@ is( $cfg->{display_name}, 'kwtSMS', 'display name' );
 is( $cfg->{icon_name}, 'kwtSMS', 'icon name' );
 like( $cfg->{icon}, qr{^data:image/png;base64,[A-Za-z0-9+/=]+$}, 'icon is a PNG data URI' );
 
+# icon: a real PNG, 32x32, small enough to embed
+{
+    require MIME::Base64;
+    my ($b64) = $cfg->{icon} =~ m{^data:image/png;base64,([A-Za-z0-9+/=]+)$};
+    my $png = MIME::Base64::decode_base64( $b64 // '' );
+    is( substr( $png, 0, 8 ), "\x89PNG\r\n\x1a\n", 'icon has the PNG signature' );
+    my ( $w, $h ) = unpack( 'NN', substr( $png, 16, 8 ) );
+    is( "${w}x$h", '32x32', 'icon is 32x32' );
+    ok( length($png) < 6000, 'icon is under 6 KB' );
+    my $color_type = ord( substr( $png, 25, 1 ) );
+    is( $color_type, 6, 'icon is RGBA' );
+}
+
 # phone checkval
 my $ph = $S->{CONTACTKWTSMS}{checkval};
 sub arabic  { my $s = shift; $s =~ tr/0-9/\x{0660}-\x{0669}/; $s }
