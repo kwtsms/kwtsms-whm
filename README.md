@@ -130,7 +130,10 @@ Run `./uninstall.sh` as root. It removes only the two installed modules. The set
 
 ## Tested on
 
-Unit tests (`prove -Ilib -It/lib t/`, Perl core modules) and the installer in a clean container. Field order, defaults and the icon in WHM's own screens depend on your WHM version: if anything looks wrong, tell us the WHM version.
+- cPanel & WHM 138.0 (build 40) on CloudLinux 9.9: install, Basic Setup fields, Contact Manager row and icon, the test command in test mode, uninstall and reinstall.
+- Unit tests (`prove -Ilib -It/lib t/`, Perl core modules) and the installer in a clean container.
+
+Field order, defaults and the icon in WHM's own screens can differ on other WHM versions: if anything looks wrong, tell us your WHM version.
 
 ## Known gaps
 
