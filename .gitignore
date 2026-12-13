@@ -3,3 +3,8 @@ tmp/
 *.tmp
 *.new
 .remember/
+.claude/
+CLAUDE.md
+docs/
+.env*
+napkin.md
