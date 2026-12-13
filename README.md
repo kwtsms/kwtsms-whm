@@ -1,13 +1,35 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-header-dark.png">
+  <img alt="kwtSMS: SMS gateway for Kuwait" src=".github/assets/readme-header-light.png">
+</picture>
+
 # kwtSMS for WHM
 
-Send cPanel WHM server alerts as SMS through [kwtSMS](https://www.kwtsms.com).
+[![Release](https://img.shields.io/github/v/release/kwtsms/kwtsms-whm)](https://github.com/kwtsms/kwtsms-whm/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/license/mit)
+
+Send cPanel WHM server alerts as SMS through kwtSMS, the Kuwaiti SMS gateway. Free and open source.
 
 This adds a "kwtSMS" contact type to WHM > Server Contacts > Contact Manager, next to Email, Slack and Pushbullet. When WHM raises an alert at the importance level you chose, the alert goes out as an SMS to the numbers you configure.
+
+All kwtSMS integrations: [kwtsms.com/integrations](https://www.kwtsms.com/integrations/)
+
+kwtSMS delivers to Zain, Ooredoo, STC and Virgin in Kuwait and to more than 200 countries, with your own Sender ID, free API testing and credits that do not expire.
+
+## Features
+
+- A kwtSMS contact type in WHM Contact Manager, with its fields in WHM Basic Setup.
+- Alerts sent as one-line plain ASCII SMS, cut to a page budget you set (1 to 7 pages).
+- Test mode by default: nothing is delivered until you turn on "kwtSMS: send real SMS".
+- An hourly cap per server, with one notice SMS when it is reached.
+- One retry after 11 seconds on ERR028 (same number too soon).
+- A log of every send with masked numbers, never the password or the message text.
+- Installer with a checksum check, and an uninstaller that removes only the two installed modules.
 
 ## Requirements
 
 - A WHM/cPanel server where you have root.
-- A kwtSMS account with credits and API access: <https://www.kwtsms.com>
+- A kwtSMS account with credits and API access. Free signup: <https://www.kwtsms.com/cportal/signup/>
 - cPanel's Perl with HTTP::Tiny, JSON::PP, IO::Socket::SSL and Net::SSLeay (the installer checks this).
 
 ## Install
@@ -27,6 +49,14 @@ The manual way:
 3. Unpack it, then run as root inside the folder: `bash install.sh`
 
 The installer copies two files into `/var/cpanel/perl/Cpanel/iContact/Provider/` and compile-checks them. Apart from the download in the one-line install, it makes no network calls.
+
+## Verify the download
+
+The release notes and the `kwtsms-whm-1.1.0.tar.gz.sha256` file on the releases page list the sha256 of the tarball; the one-line install and `sha256sum -c` check it for you. The release archives also carry GitHub build provenance. To check it:
+
+```
+gh attestation verify kwtsms-whm-1.1.0.tar.gz --repo kwtsms/kwtsms-whm
+```
 
 ## Setup
 
@@ -66,9 +96,9 @@ Each SMS page uses kwtSMS credits, per recipient. To protect you from alert stor
 
 Activity is logged to `/var/log/kwtsms-whm.log` (root only): time, TEST or LIVE, masked numbers, pages, result, message ID or error code. The log never holds the password or the message text.
 
-## Uninstall
+## Arabic
 
-Run `./uninstall.sh` as root. It removes only the two installed modules. The settings in `/etc/wwwacct.conf` and `/etc/wwwacct.conf.shadow`, the log and `/var/cpanel/kwtsms-whm/` are left; remove them by hand if you want.
+Alerts are sent as plain ASCII text so that each SMS stays within one 160-character page. Arabic and other non-ASCII characters in an alert are removed or replaced by an ASCII form. There is no Arabic README yet.
 
 ## FAQ
 
@@ -84,11 +114,19 @@ Run `./uninstall.sh` as root. It removes only the two installed modules. The set
 
 **Error ERR028.** Two alerts to the same number inside your account's duplicate window. The module waits 11 seconds and sends once more; a second ERR028 is reported as a failure.
 
+**What is a Sender ID?** The name shown as the sender on the phone. See the [Sender ID help](https://www.kwtsms.com/sender-id-help.html).
+
+More answers: <https://www.kwtsms.com/faq/>
+
 ## Upgrading from 1.0.0
 
 1.1.0 renames the saved setting keys so WHM lists the fields in a sensible order. Run the installer again, then open WHM > Basic Setup and save the kwtSMS fields once. Until you do, the values saved by 1.0.0 are still used.
 
 The installer then lists the old 1.0.0 setting names it finds in `/etc/wwwacct.conf` and `/etc/wwwacct.conf.shadow` (names only, never values). After you save the new fields, delete those lines: one of them holds the old API password.
+
+## Uninstall
+
+Run `./uninstall.sh` as root. It removes only the two installed modules. The settings in `/etc/wwwacct.conf` and `/etc/wwwacct.conf.shadow`, the log and `/var/cpanel/kwtsms-whm/` are left; remove them by hand if you want.
 
 ## Tested on
 
@@ -97,13 +135,22 @@ Unit tests (`prove -Ilib -It/lib t/`, Perl core modules) and the installer in a 
 ## Known gaps
 
 - No Test link for kwtSMS in Contact Manager (WHM has them for its own types only); use the test command.
-- No Arabic README yet.
 - Default importance level of a new contact type is "All"; set it to "High only" by hand.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Support
 
-support@kwtsms.com, <https://www.kwtsms.com>
+Help: https://www.kwtsms.com/support.html | FAQ: https://www.kwtsms.com/faq/ |
+API: [developers](https://www.kwtsms.com/developers.html), [API reference](https://www.kwtsms.com/api-documentation.html) |
+[Issues](https://github.com/kwtsms/kwtsms-whm/issues) | support@kwtsms.com
+
+## Security
+
+Report security problems privately to security@kwtsms.com, not in a public issue.
 
 ## License
 
-MIT, see LICENSE.
+MIT, (c) kwtSMS (BoxLink Center). See [LICENSE](LICENSE).
