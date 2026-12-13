@@ -118,6 +118,9 @@ OUTSIDE="$(printf '%s\n' "$LISTING" | grep -Ev "^$NAME/" || true)"
 [ -z "$OUTSIDE" ] || die "the tarball has entries outside $NAME/, not unpacking."
 CLIMB="$(printf '%s\n' "$LISTING" | grep -E '(^|/)\.\.(/|$)' || true)"
 [ -z "$CLIMB" ] || die "the tarball has '..' paths, not unpacking."
+# Regular files and folders only: a symlink or hard link entry could point outside the target.
+LINKS="$(tar -tvzf "$TARBALL" 2>/dev/null | grep -E '^[lh]' || true)"
+[ -z "$LINKS" ] || die "the tarball has link entries, not unpacking."
 
 # Keep an earlier unpacked copy instead of deleting it.
 if [ -e "$TARGET" ]; then

@@ -88,6 +88,8 @@ Run `./uninstall.sh` as root. It removes only the two installed modules. The set
 
 1.1.0 renames the saved setting keys so WHM lists the fields in a sensible order. Run the installer again, then open WHM > Basic Setup and save the kwtSMS fields once. Until you do, the values saved by 1.0.0 are still used.
 
+The installer then lists the old 1.0.0 setting names it finds in `/etc/wwwacct.conf` and `/etc/wwwacct.conf.shadow` (names only, never values). After you save the new fields, delete those lines: one of them holds the old API password.
+
 ## Tested on
 
 Unit tests (`prove -Ilib -It/lib t/`, Perl core modules) and the installer in a clean container. Field order, defaults and the icon in WHM's own screens depend on your WHM version: if anything looks wrong, tell us the WHM version.

@@ -8,7 +8,7 @@
 - The Sender ID, max pages (1) and max alerts per hour (10) show their defaults.
 - The kwtSMS logo replaces the placeholder icon in Contact Manager.
 - The test command now sends through the same code path as a real alert.
-- Upgrading: save the kwtSMS fields once in Basic Setup. Values saved by 1.0.0 keep working until you do.
+- Upgrading: save the kwtSMS fields once in Basic Setup. Values saved by 1.0.0 keep working until you do. The installer lists the old 1.0.0 setting names it finds, so you can delete them afterwards.
 
 ## [1.0.0]
 

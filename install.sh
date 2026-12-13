@@ -48,6 +48,15 @@ done
 
 install -d -m 0700 -o root -g root /var/cpanel/kwtsms-whm
 
+# Version 1.0.0 saved its settings under older names, the API password among them. List the names (never the values).
+OLD_KEYS=""
+for f in /etc/wwwacct.conf /etc/wwwacct.conf.shadow; do
+    [ -r "$f" ] || continue
+    found="$(grep -E '^KWTSMS(USERNAME|PASSWORD|SENDER|LIVE|MAXPAGES|HOURLYCAP)( |$)' "$f" | awk '{print $1}' | tr '\n' ' ' || true)"
+    [ -z "$found" ] || OLD_KEYS="$OLD_KEYS    $f: $found
+"
+done
+
 cat <<MSG
 
 kwtSMS for WHM installed.
@@ -61,3 +70,8 @@ Next steps:
   3. Run the test:  $PERL $SRC/bin/kwtsms-whm-test
   4. When the test passes, set "kwtSMS: send real SMS" to On in Basic Setup.
 MSG
+
+if [ -n "$OLD_KEYS" ]; then
+    printf '\nOld 1.0.0 settings found (names only):\n%s' "$OLD_KEYS"
+    echo "  After you fill in the new kwtSMS fields in Basic Setup, delete these lines from those files."
+fi
