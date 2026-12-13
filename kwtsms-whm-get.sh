@@ -122,8 +122,11 @@ CLIMB="$(printf '%s\n' "$LISTING" | grep -E '(^|/)\.\.(/|$)' || true)"
 LINKS="$(tar -tvzf "$TARBALL" 2>/dev/null | grep -E '^[lh]' || true)"
 [ -z "$LINKS" ] || die "the tarball has link entries, not unpacking."
 
-# Keep an earlier unpacked copy instead of deleting it.
-if [ -e "$TARGET" ]; then
+# Keep an earlier unpacked copy instead of deleting it. A folder that holds only this script (taken out of the
+# tarball to run it) is unpacked over, not kept as an old copy.
+if [ -d "$TARGET" ] && [ "$(ls -A "$TARGET")" = "kwtsms-whm-get.sh" ]; then
+    echo "Unpacking over $TARGET (it holds only kwtsms-whm-get.sh)"
+elif [ -e "$TARGET" ]; then
     OLD="$TARGET.old.$(date +%Y%m%d%H%M%S)"
     mv "$TARGET" "$OLD"
     echo "Existing $TARGET moved to $OLD"
