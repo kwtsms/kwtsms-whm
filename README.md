@@ -92,7 +92,7 @@ Each SMS page uses kwtSMS credits, per recipient. To protect you from alert stor
 
 - Alerts are one line, plain ASCII, cut to the page budget you set (1 page = 160 characters, more pages = 153 each) and end in `...` when cut.
 - At most "Max alerts per hour" are sent per server (default 10). After that, alerts are skipped and one short notice SMS is sent for that hour.
-- Messages sent in test mode are held by kwtSMS until you delete them in the Queue of your account.
+- Messages sent in test mode are held by kwtSMS, with their credits, until you delete them from the Sending Queue of your account.
 
 Activity is logged to `/var/log/kwtsms-whm.log` (root only): time, TEST or LIVE, masked numbers, pages, result, message ID or error code. The log never holds the password or the message text.
 
@@ -149,7 +149,7 @@ API: [developers](https://www.kwtsms.com/developers.html), [API reference](https
 
 ## Security
 
-Report security problems privately to security@kwtsms.com, not in a public issue.
+See [SECURITY.md](SECURITY.md). Report security problems privately, not in a public issue.
 
 ## License
 
