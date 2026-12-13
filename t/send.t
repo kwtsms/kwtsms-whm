@@ -190,4 +190,39 @@ is( scalar @calls, 11, 'alert 11 triggers the notice only' );
 mk()->send;
 is( scalar @calls, 11, 'alert 12 skipped' );
 
+# numbered keys (1.1.0) are read, and win over 1.0.0 keys
+reset_state();
+$P->new(
+    contact => { KWTSMS1USERNAME => 'newuser', KWTSMS2PASSWORD => 'newpw', KWTSMS3SENDER => 'NewSnd', KWTSMS4LIVE => '1' },
+)->send;
+is( $calls[0]{body}{username}, 'newuser', 'numbered username used' );
+is( $calls[0]{body}{password}, 'newpw',   'numbered password used' );
+is( $calls[0]{body}{sender},   'NewSnd',  'numbered sender used' );
+is( $calls[0]{body}{test},     '0',       'numbered live On sends real' );
+reset_state();
+mk( contact => { KWTSMS1USERNAME => 'newuser', KWTSMS4LIVE => '0', KWTSMSLIVE => '1' } )->send;
+is( $calls[0]{body}{username}, 'newuser', 'numbered key wins over 1.0.0 key' );
+is( $calls[0]{body}{test},     '1',       'numbered live Off wins over 1.0.0 live On' );
+reset_state();
+mk( contact => { KWTSMS1USERNAME => '' } )->send;
+is( $calls[0]{body}{username}, 'apiuser', 'empty numbered key falls back to 1.0.0 key' );
+
+# empty or invalid pages and cap behave as the defaults 1 and 10
+reset_state();
+mk( contact => { KWTSMS5MAXPAGES => '', KWTSMS6HOURLYCAP => '' }, args => { text_body => \( 'word ' x 100 ) } )->send;
+ok( length( $calls[0]{body}{message} ) <= 160, 'empty pages = 1 page' );
+reset_state();
+mk( contact => { KWTSMS6HOURLYCAP => '' } )->send for 1 .. 12;
+is( scalar @calls, 11, 'empty cap = 10 alerts, then the notice' );
+
+# test hook: sends the fixed test text to the saved recipients
+reset_state();
+my $th = $P->new(
+    contact => { CONTACTKWTSMS => '96500000009, 96500000008', KWTSMS1USERNAME => 'apiuser', KWTSMS2PASSWORD => $PASS },
+);
+ok( $th->test_send, 'test_send returns true' );
+is( $calls[0]{body}{mobile}, '96500000009,96500000008', 'test_send uses saved recipients' );
+like( $calls[0]{body}{message}, qr/^Test: kwtSMS for WHM test from \S+$/, 'test_send text' );
+is( $calls[0]{body}{test}, '1', 'test_send honours test mode' );
+
 done_testing;

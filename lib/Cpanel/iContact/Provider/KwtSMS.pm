@@ -266,12 +266,46 @@ sub _deliver {
 
 # ---------------------------------------------------------------- send
 
+# Saved settings use the numbered keys (KWTSMS1USERNAME ...). Fall back to the
+# 1.0.0 key names so a server that saved settings with 1.0.0 keeps working.
+my %LEGACY_KEY = (
+    KWTSMS1USERNAME  => 'KWTSMSUSERNAME',
+    KWTSMS2PASSWORD  => 'KWTSMSPASSWORD',
+    KWTSMS3SENDER    => 'KWTSMSSENDER',
+    KWTSMS4LIVE      => 'KWTSMSLIVE',
+    KWTSMS5MAXPAGES  => 'KWTSMSMAXPAGES',
+    KWTSMS6HOURLYCAP => 'KWTSMSHOURLYCAP',
+);
+
+# Returns the settings under the old short names; an empty new value falls back to the old key.
+sub effective_settings {
+    my ($raw) = @_;
+    my %c = %{ $raw || {} };
+    for my $new ( keys %LEGACY_KEY ) {
+        my $old = $LEGACY_KEY{$new};
+        $c{$old} = $c{$new} if defined $c{$new} && length $c{$new};
+    }
+    return \%c;
+}
+
+# Sends one fixed test alert to the saved recipients (CONTACTKWTSMS in the
+# contact settings). Used by bin/kwtsms-whm-test; dies on failure like send().
+sub test_send {
+    my ($self) = @_;
+    require Sys::Hostname;
+    my $c    = $self->{contact} || {};
+    my $text = 'kwtSMS for WHM test from ' . Sys::Hostname::hostname();
+    my @to   = grep { length } split /[,;\s]+/, defined $c->{CONTACTKWTSMS} ? $c->{CONTACTKWTSMS} : '';
+    $self->{args} = { subject => 'Test', text_body => \$text, to => \@to };
+    return $self->send;
+}
+
 sub send {
     my ($self) = @_;
 
     require Cpanel::iContact::Provider::Schema::KwtSMS;
 
-    my $c    = $self->{contact} || {};
+    my $c    = effective_settings( $self->{contact} );
     my $args = $self->{args}    || {};
 
     my $username = defined $c->{KWTSMSUSERNAME} ? $c->{KWTSMSUSERNAME} : '';

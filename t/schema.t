@@ -12,11 +12,11 @@ my @contact = grep { /^CONTACT/ } keys %$S;
 is_deeply( \@contact, ['CONTACTKWTSMS'], 'exactly one CONTACT key' );
 is( $S->{CONTACTKWTSMS}{name}, 'KwtSMS', 'name selects the provider' );
 is( $S->{CONTACTKWTSMS}{shadow}, 0, 'recipients are not secret' );
-is( $S->{KWTSMSUSERNAME}{shadow}, 1, 'username shadow' );
-is( $S->{KWTSMSPASSWORD}{shadow}, 1, 'password shadow' );
-is( $S->{KWTSMSPASSWORD}{type}, 'password', 'password type' );
-is( $S->{KWTSMSLIVE}{type}, 'binary', 'live is a checkbox' );
-like( $S->{KWTSMSSENDER}{help}, qr/shared test sender/, 'sender help warns about KWT-SMS' );
+is( $S->{KWTSMS1USERNAME}{shadow}, 1, 'username shadow' );
+is( $S->{KWTSMS2PASSWORD}{shadow}, 1, 'password shadow' );
+is( $S->{KWTSMS2PASSWORD}{type}, 'password', 'password type' );
+is( $S->{KWTSMS4LIVE}{type}, 'binary', 'live is a binary (On/Off) setting' );
+like( $S->{KWTSMS3SENDER}{help}, qr/shared test sender/, 'sender help warns about KWT-SMS' );
 for my $k ( sort keys %$S ) {
     ok( length $S->{$k}{label} && length $S->{$k}{help}, "$k has label and help" );
 }
@@ -57,29 +57,59 @@ my @kept = split /,/, $ph->($many);
 is( scalar @kept, 200, 'max 200 numbers' );
 
 # other checkvals
-my $u = $S->{KWTSMSUSERNAME}{checkval};
+my $u = $S->{KWTSMS1USERNAME}{checkval};
 is( $u->('  user_1  '), 'user_1', 'username trimmed' );
 is( $u->('has space'), '', 'username with space rejected' );
 is( $u->('x' x 16), '', 'username over 15 rejected' );
 is( $u->('x' x 15), 'x' x 15, 'username 15 ok' );
-my $p = $S->{KWTSMSPASSWORD}{checkval};
+my $p = $S->{KWTSMS2PASSWORD}{checkval};
 is( $p->(' pw d '), 'pw d', 'password trimmed' );
 is( $p->('x' x 31), '', 'password over 30 rejected' );
 is( $p->('x' x 30), 'x' x 30, 'password 30 ok' );
 is( $p->(''), '', 'empty password' );
-my $s = $S->{KWTSMSSENDER}{checkval};
+my $s = $S->{KWTSMS3SENDER}{checkval};
 is( $s->(' KWT-SMS '), 'KWT-SMS', 'sender trimmed' );
 is( $s->('MyShop'), 'MyShop', 'sender ok' );
 is( $s->('x' x 12), '', 'sender over 11 rejected' );
 is( $s->('bad!'), '', 'sender punctuation rejected' );
-my $m = $S->{KWTSMSMAXPAGES}{checkval};
+my $m = $S->{KWTSMS5MAXPAGES}{checkval};
 is( $m->($_), $_, "pages $_ ok" ) for 1 .. 7;
 is( $m->('0'), '', 'pages 0 rejected' );
 is( $m->('8'), '', 'pages 8 rejected' );
 is( $m->('x'), '', 'pages text rejected' );
-my $h = $S->{KWTSMSHOURLYCAP}{checkval};
+my $h = $S->{KWTSMS6HOURLYCAP}{checkval};
 is( $h->('10'), 10, 'cap 10' );
 is( $h->('0'), '', 'cap 0 rejected' );
 is( $h->('-3'), '', 'cap negative rejected' );
+
+# order: WHM sorts settings by key name, so sorted keys must be the logical order
+is_deeply(
+    [ sort keys %$S ],
+    [qw(CONTACTKWTSMS KWTSMS1USERNAME KWTSMS2PASSWORD KWTSMS3SENDER KWTSMS4LIVE KWTSMS5MAXPAGES KWTSMS6HOURLYCAP)],
+    'sorted keys: recipients, username, password, sender, live, pages, cap'
+);
+
+# every row names kwtSMS in label, name and help
+for my $k ( sort keys %$S ) {
+    like( $S->{$k}{label}, qr/^kwtSMS/, "$k label names kwtSMS" );
+    like( $S->{$k}{help},  qr/^kwtSMS/, "$k help names kwtSMS" );
+    next if $k eq 'CONTACTKWTSMS';    # its name selects the provider module
+    is( $S->{$k}{name}, $S->{$k}{label}, "$k row title is the label" );
+}
+
+# defaults
+is( $S->{KWTSMS4LIVE}{default},      0,         'live defaults to Off (test mode)' );
+is( $S->{KWTSMS5MAXPAGES}{default},  1,         'pages default 1' );
+is( $S->{KWTSMS6HOURLYCAP}{default}, 10,        'cap default 10' );
+is( $S->{KWTSMS3SENDER}{default},    'KWT-SMS', 'sender default' );
+ok( $S->{KWTSMS5MAXPAGES}{checkval}->( $S->{KWTSMS5MAXPAGES}{default} ) ne '', 'pages default passes its own checkval' );
+ok( $S->{KWTSMS6HOURLYCAP}{checkval}->( $S->{KWTSMS6HOURLYCAP}{default} ) ne '', 'cap default passes its own checkval' );
+ok( $S->{KWTSMS3SENDER}{checkval}->( $S->{KWTSMS3SENDER}{default} ) ne '', 'sender default passes its own checkval' );
+
+# live help matches On/Off radios, not a checkbox
+my $live_help = $S->{KWTSMS4LIVE}{help};
+like( $live_help, qr/Off \(default\) = test mode/, 'live help: Off is test mode' );
+like( $live_help, qr/On = real SMS/, 'live help: On is real SMS' );
+unlike( $live_help, qr/check|tick/i, 'live help does not mention a checkbox' );
 
 done_testing;

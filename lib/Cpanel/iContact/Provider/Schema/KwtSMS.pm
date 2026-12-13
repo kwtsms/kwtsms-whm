@@ -3,6 +3,11 @@ package Cpanel::iContact::Provider::Schema::KwtSMS;
 # kwtSMS for WHM: settings schema for the "kwtSMS" contact type.
 # WHM shows these fields in Basic Setup and stores them in
 # /etc/wwwacct.conf (shadow 0) and /etc/wwwacct.conf.shadow (shadow 1).
+#
+# Field order: WHM lists the settings sorted by key name, so the digit in
+# KWTSMS1... to KWTSMS6... fixes the order on screen. Each setting carries
+# "label" (shown in WHM's save message), "name" (the row title) and "help"
+# (the description); all three start with "kwtSMS".
 
 use strict;
 use warnings;
@@ -63,60 +68,70 @@ sub get_settings {
             shadow  => 0,
             type    => 'text',
             label   => 'kwtSMS: recipient phone numbers',
-            help    => 'Comma-separated mobile numbers that receive the alerts, with country code, for example 965XXXXXXXX. An 8-digit Kuwait number gets 965 added. Up to 200 numbers.',
+            help    => 'kwtSMS recipient phone numbers: comma-separated mobile numbers that receive the alerts, with country code, for example 965XXXXXXXX. An 8-digit Kuwait number gets 965 added. Up to 200 numbers.',
             checkval => sub { return normalize_numbers( $_[0] ) },
         },
-        KWTSMSUSERNAME => {
+        KWTSMS1USERNAME => {
             shadow   => 1,
             type     => 'text',
+            name     => 'kwtSMS: API username',
             label    => 'kwtSMS: API username',
-            help     => 'The API username from the API page of your kwtSMS account (not your login name or mobile number).',
+            help     => 'kwtSMS API username: the API username from the API page of your kwtSMS account (not your login name or mobile number).',
             checkval => sub {
                 my $v = _trim( _chars( $_[0] ) );
                 return $v =~ /^[A-Za-z0-9_.\-]{1,15}$/ ? $v : '';
             },
         },
-        KWTSMSPASSWORD => {
+        KWTSMS2PASSWORD => {
             shadow   => 1,
             type     => 'password',
+            name     => 'kwtSMS: API password',
             label    => 'kwtSMS: API password',
-            help     => 'The API password from the API page of your kwtSMS account (not your login password).',
+            help     => 'kwtSMS API password: the API password from the API page of your kwtSMS account (not your login password).',
             checkval => sub {
                 my $v = _trim( _chars( $_[0] ) );
                 return ( length($v) >= 1 && length($v) <= 30 ) ? $v : '';
             },
         },
-        KWTSMSSENDER => {
+        KWTSMS3SENDER => {
             shadow   => 0,
             type     => 'text',
+            name     => 'kwtSMS: Sender ID',
             label    => 'kwtSMS: Sender ID',
-            help     => 'Default KWT-SMS. KWT-SMS is a shared test sender: delivery is throttled and it is not for production. Register a private Sender ID in your kwtSMS account and enter it here.',
+            default  => 'KWT-SMS',
+            help     => 'kwtSMS Sender ID, default KWT-SMS. KWT-SMS is a shared test sender: delivery is throttled and it is not for production. Register a private Sender ID in your kwtSMS account and enter it here.',
             checkval => sub {
                 my $v = _trim( _chars( $_[0] ) );
                 return $v =~ /^[A-Za-z0-9 _.\-]{1,11}$/ ? $v : '';
             },
         },
-        KWTSMSLIVE => {
-            shadow => 0,
-            type   => 'binary',
-            label  => 'kwtSMS: send real SMS',
-            help   => 'Unchecked = test mode: requests are sent with test=1 and nothing is delivered. Check this box to deliver SMS and use credits.',
+        KWTSMS4LIVE => {
+            shadow  => 0,
+            type    => 'binary',
+            name    => 'kwtSMS: send real SMS',
+            label   => 'kwtSMS: send real SMS',
+            default => 0,
+            help    => 'kwtSMS send real SMS. Off (default) = test mode: requests are sent with test=1 and nothing is delivered. On = real SMS: alerts are delivered and use credits.',
         },
-        KWTSMSMAXPAGES => {
+        KWTSMS5MAXPAGES => {
             shadow   => 0,
             type     => 'text',
+            name     => 'kwtSMS: max SMS pages per alert',
             label    => 'kwtSMS: max SMS pages per alert',
-            help     => '1 to 7, default 1. One page is 160 characters, longer alerts use 153 characters per page. Longer text is cut.',
+            default  => 1,
+            help     => 'kwtSMS max SMS pages per alert: 1 to 7, default 1. One page is 160 characters, longer alerts use 153 characters per page. Longer text is cut.',
             checkval => sub {
                 my $v = _trim( _chars( $_[0] ) );
                 return ( $v =~ /^[1-7]$/ ) ? $v : '';
             },
         },
-        KWTSMSHOURLYCAP => {
+        KWTSMS6HOURLYCAP => {
             shadow   => 0,
             type     => 'text',
+            name     => 'kwtSMS: max alerts per hour',
             label    => 'kwtSMS: max alerts per hour',
-            help     => 'Default 10. After this many alerts in one hour, further alerts are skipped and one short notice SMS is sent.',
+            default  => 10,
+            help     => 'kwtSMS max alerts per hour, default 10. After this many alerts in one hour, further alerts are skipped and one short notice SMS is sent.',
             checkval => sub {
                 my $v = _trim( _chars( $_[0] ) );
                 return ( $v =~ /^\d{1,4}$/ && $v >= 1 ) ? ( $v + 0 ) : '';

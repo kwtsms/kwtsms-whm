@@ -8,7 +8,6 @@
 
 use strict;
 use warnings;
-use Sys::Hostname ();
 
 my @libs = ( '/var/cpanel/perl', '/usr/local/cpanel' );
 my @argv = @ARGV;
@@ -42,26 +41,21 @@ sub load_conf {
 }
 
 my $conf = { %{ load_conf('/etc/wwwacct.conf') }, %{ load_conf('/etc/wwwacct.conf.shadow') } };
-$conf->{$_} = '' for grep { !defined $conf->{$_} } qw(CONTACTKWTSMS KWTSMSUSERNAME KWTSMSPASSWORD);
-
-my @to = grep { length } split /[,;\s]+/, $conf->{CONTACTKWTSMS};
-die "No recipient numbers saved: set the kwtSMS recipient field in WHM > Basic Setup.\n" unless @to;
-die "API username or password missing: set them in WHM > Basic Setup.\n"
-  unless length $conf->{KWTSMSUSERNAME} && length $conf->{KWTSMSPASSWORD};
 
 require Cpanel::iContact::Provider::KwtSMS;
 
-my $host = Sys::Hostname::hostname();
-my $text = "kwtSMS for WHM test from $host";
-my $live = ( $conf->{KWTSMSLIVE} && $conf->{KWTSMSLIVE} ne '0' ) ? 1 : 0;
+# effective_settings maps the saved keys (new and 1.0.0 names) to one set.
+my $set = Cpanel::iContact::Provider::KwtSMS::effective_settings($conf);
+my $recipients = defined $conf->{CONTACTKWTSMS} ? $conf->{CONTACTKWTSMS} : '';
+my @to = grep { length } split /[,;\s]+/, $recipients;
+die "No recipient numbers saved: set the kwtSMS recipient field in WHM > Basic Setup.\n" unless @to;
+die "API username or password missing: set them in WHM > Basic Setup.\n"
+  unless length( $set->{KWTSMSUSERNAME} // '' ) && length( $set->{KWTSMSPASSWORD} // '' );
 
-my $self = bless {
-    contact => {
-        map { $_ => $conf->{$_} }
-          grep { defined $conf->{$_} } qw(KWTSMSUSERNAME KWTSMSPASSWORD KWTSMSSENDER KWTSMSLIVE KWTSMSMAXPAGES KWTSMSHOURLYCAP)
-    },
-    args => { subject => 'Test', text_body => \$text, to => \@to },
-}, 'Cpanel::iContact::Provider::KwtSMS';
+my $live = ( $set->{KWTSMSLIVE} && $set->{KWTSMSLIVE} ne '0' ) ? 1 : 0;
+
+my %own = map { $_ => $conf->{$_} } grep { /^(?:CONTACTKWTSMS|KWTSMS)/ } keys %$conf;
+my $self = bless { contact => \%own }, 'Cpanel::iContact::Provider::KwtSMS';
 
 if ($live) {
     print "LIVE MODE: a real SMS will be sent and credits used.\n";
@@ -72,7 +66,7 @@ else {
 }
 print 'To: ' . join( ',', map { length($_) >= 8 ? substr( $_, 0, 3 ) . '****' . substr( $_, -4 ) : '****' } @to ) . "\n";
 
-my $ok = eval { $self->send };
+my $ok = eval { $self->test_send };
 if ($ok) {
     print "OK: accepted by kwtSMS. See /var/log/kwtsms-whm.log\n";
     exit 0;
