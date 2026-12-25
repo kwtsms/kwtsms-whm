@@ -1,0 +1,5 @@
+# The release archives hold only what a server needs.
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/t export-ignore

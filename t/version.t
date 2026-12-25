@@ -18,12 +18,11 @@ sub slurp {
     return <$fh>;
 }
 like( slurp('kwtsms-whm-get.sh'), qr/^VERSION="\Q$v\E"$/m, 'installer script version matches' );
-like( slurp('README.md'),         qr{releases/download|/v\Q$v\E/kwtsms-whm-get\.sh}, 'README one-line install names this version' );
 like( slurp('README.md'),         qr{kwtsms-whm-\Q$v\E\.tar\.gz}, 'README names this tarball' );
 like( slurp('CHANGELOG.md'),      qr/^## \[\Q$v\E\]/m, 'CHANGELOG has this version' );
 
 # The one-line install command is documented as download, then run.
-like( slurp('README.md'), qr{curl -fsSL \S+/v\Q$v\E/kwtsms-whm-get\.sh -o kwtsms-whm-get\.sh && bash kwtsms-whm-get\.sh}, 'README install line' );
+like( slurp('README.md'), qr{curl -fsSL \S+/releases/latest/download/kwtsms-whm-get\.sh -o kwtsms-whm-get\.sh && bash kwtsms-whm-get\.sh}, 'README install line' );
 
 # Banned characters never appear in shipped files.
 for my $f (qw(README.md CHANGELOG.md install.sh uninstall.sh kwtsms-whm-get.sh bin/kwtsms-whm-test

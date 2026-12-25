@@ -2,7 +2,7 @@
 # kwtsms-whm-get.sh: download, verify and install kwtSMS for WHM in one step.
 #
 # Run as root:
-#   curl -fsSL https://raw.githubusercontent.com/kwtsms/kwtsms-whm/v1.1.0/kwtsms-whm-get.sh -o kwtsms-whm-get.sh && bash kwtsms-whm-get.sh
+#   curl -fsSL https://github.com/kwtsms/kwtsms-whm/releases/latest/download/kwtsms-whm-get.sh -o kwtsms-whm-get.sh && bash kwtsms-whm-get.sh
 #
 # It downloads the release tarball and its .sha256 file from GitHub, checks the
 # checksum (stops on a mismatch), unpacks to /root/kwtsms-whm-<version> and runs
@@ -15,7 +15,7 @@
 #   -h, --help            show this help
 set -euo pipefail
 
-VERSION="1.1.0"
+VERSION="1.1.1"
 REPO_URL="https://github.com/kwtsms/kwtsms-whm"
 UNPACK_PARENT="/root"
 LOCAL_FILE=""
@@ -62,7 +62,7 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-    die "version must look like 1.1.0"
+    die "version must look like 1.1.1"
 fi
 if [ -n "$EXPECTED" ] && ! printf '%s' "$EXPECTED" | grep -Eq '^[0-9A-Fa-f]{64}$'; then
     die "--sha256 must be 64 hex characters"

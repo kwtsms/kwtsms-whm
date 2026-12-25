@@ -45,6 +45,7 @@ jobs:
           subject-path: |
             kwtsms-whm-${{ env.VERSION }}.tar.gz
             kwtsms-whm-${{ env.VERSION }}.zip
+            kwtsms-whm-get.sh
 
       - name: Create the GitHub release
         env:
@@ -65,4 +66,5 @@ jobs:
             --notes-file release-notes.md \
             "kwtsms-whm-${VERSION}.tar.gz" \
             "kwtsms-whm-${VERSION}.tar.gz.sha256" \
-            "kwtsms-whm-${VERSION}.zip"
+            "kwtsms-whm-${VERSION}.zip" \
+            kwtsms-whm-get.sh
