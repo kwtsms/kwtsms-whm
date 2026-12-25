@@ -37,25 +37,25 @@ kwtSMS delivers to Zain, Ooredoo, STC and Virgin in Kuwait and to more than 200 
 One line, as root on the WHM server (it downloads the script, then runs it):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/kwtsms/kwtsms-whm/v1.1.0/kwtsms-whm-get.sh -o kwtsms-whm-get.sh && bash kwtsms-whm-get.sh
+curl -fsSL https://github.com/kwtsms/kwtsms-whm/releases/latest/download/kwtsms-whm-get.sh -o kwtsms-whm-get.sh && bash kwtsms-whm-get.sh
 ```
 
-The script downloads the release tarball and its `.sha256` file, stops if the checksum does not match, unpacks to `/root/kwtsms-whm-1.1.0` and runs `install.sh` there. To use a tarball you already have: `bash kwtsms-whm-get.sh --file /root/kwtsms-whm-1.1.0.tar.gz --sha256 <hex>`.
+The script downloads the release tarball and its `.sha256` file, stops if the checksum does not match, unpacks to `/root/kwtsms-whm-1.1.1` and runs `install.sh` there. To use a tarball you already have: `bash kwtsms-whm-get.sh --file /root/kwtsms-whm-1.1.1.tar.gz --sha256 <hex>`.
 
 The manual way:
 
-1. Download `kwtsms-whm-1.1.0.tar.gz` and `kwtsms-whm-1.1.0.tar.gz.sha256` from the releases page of this repository.
-2. Check it: `sha256sum -c kwtsms-whm-1.1.0.tar.gz.sha256`
+1. Download `kwtsms-whm-1.1.1.tar.gz` and `kwtsms-whm-1.1.1.tar.gz.sha256` from the releases page of this repository.
+2. Check it: `sha256sum -c kwtsms-whm-1.1.1.tar.gz.sha256`
 3. Unpack it, then run as root inside the folder: `bash install.sh`
 
-The installer copies two files into `/var/cpanel/perl/Cpanel/iContact/Provider/` and compile-checks them. Apart from the download in the one-line install, it makes no network calls.
+The installer copies two files into `/var/cpanel/perl/Cpanel/iContact/Provider/` and compile-checks them. On an upgrade it first copies the two old files to `/var/cpanel/kwtsms-whm/backup-<date>/`, and puts them back if the check fails. Apart from the download in the one-line install, it makes no network calls.
 
 ## Verify the download
 
-The release notes and the `kwtsms-whm-1.1.0.tar.gz.sha256` file on the releases page list the sha256 of the tarball; the one-line install and `sha256sum -c` check it for you. The release archives also carry GitHub build provenance. To check it:
+The release notes and the `kwtsms-whm-1.1.1.tar.gz.sha256` file on the releases page list the sha256 of the tarball; the one-line install and `sha256sum -c` check it for you. The release archives also carry GitHub build provenance. To check it:
 
 ```
-gh attestation verify kwtsms-whm-1.1.0.tar.gz --repo kwtsms/kwtsms-whm
+gh attestation verify kwtsms-whm-1.1.1.tar.gz --repo kwtsms/kwtsms-whm
 ```
 
 ## Setup
@@ -79,7 +79,7 @@ gh attestation verify kwtsms-whm-1.1.0.tar.gz --repo kwtsms/kwtsms-whm
 ## Test command
 
 ```
-/usr/local/cpanel/3rdparty/bin/perl /root/kwtsms-whm-1.1.0/bin/kwtsms-whm-test
+/usr/local/cpanel/3rdparty/bin/perl /root/kwtsms-whm-1.1.1/bin/kwtsms-whm-test
 ```
 
 It reads the saved WHM settings, sends "kwtSMS for WHM test from <hostname>" and prints `TEST MODE` clearly when real sending is off. It never prints the password.
@@ -126,7 +126,7 @@ The installer then lists the old 1.0.0 setting names it finds in `/etc/wwwacct.c
 
 ## Uninstall
 
-Run `./uninstall.sh` as root. It removes only the two installed modules. The settings in `/etc/wwwacct.conf` and `/etc/wwwacct.conf.shadow`, the log and `/var/cpanel/kwtsms-whm/` are left; remove them by hand if you want.
+Run `./uninstall.sh` as root. It removes only the two installed modules. If your kwtSMS API login is still saved in WHM, it names the lines to delete (never the values). The settings in `/etc/wwwacct.conf` and `/etc/wwwacct.conf.shadow`, the log and `/var/cpanel/kwtsms-whm/` are left; remove them by hand if you want.
 
 ## Tested on
 
