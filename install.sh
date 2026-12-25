@@ -45,24 +45,26 @@ if [ -f "$DEST/KwtSMS.pm" ] && [ -f "$DEST/Schema/KwtSMS.pm" ]; then
     echo "Copy of the installed files: $BACKUP"
 fi
 
-install -d -m 0755 -o root -g root "$DEST" "$DEST/Schema"
-install -m 0644 -o root -g root "$SRC/lib/Cpanel/iContact/Provider/KwtSMS.pm" "$DEST/KwtSMS.pm"
-install -m 0644 -o root -g root "$SRC/lib/Cpanel/iContact/Provider/Schema/KwtSMS.pm" "$DEST/Schema/KwtSMS.pm"
-
 rollback() {
     if [ -n "$BACKUP" ]; then
         cp -p "$BACKUP/KwtSMS.pm" "$DEST/KwtSMS.pm"
         cp -p "$BACKUP/Schema/KwtSMS.pm" "$DEST/Schema/KwtSMS.pm"
-        echo "Compile check failed, the files from before are back in place." >&2
+        echo "Install failed, the files from before are back in place." >&2
         exit 1
     fi
     rm -f "$DEST/KwtSMS.pm" "$DEST/Schema/KwtSMS.pm"
-    echo "Compile check failed, the two files were removed again." >&2
+    echo "Install failed, the two files were removed again." >&2
     exit 1
 }
+trap rollback ERR
+
+install -d -m 0755 -o root -g root "$DEST" "$DEST/Schema"
+install -m 0644 -o root -g root "$SRC/lib/Cpanel/iContact/Provider/KwtSMS.pm" "$DEST/KwtSMS.pm"
+install -m 0644 -o root -g root "$SRC/lib/Cpanel/iContact/Provider/Schema/KwtSMS.pm" "$DEST/Schema/KwtSMS.pm"
 for f in "$DEST/Schema/KwtSMS.pm" "$DEST/KwtSMS.pm"; do
     "$PERL" -I/var/cpanel/perl -I/usr/local/cpanel -c "$f" || rollback
 done
+trap - ERR
 
 # Version 1.0.0 saved its settings under older names, the API password among them. List the names (never the values).
 OLD_KEYS=""

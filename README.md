@@ -48,7 +48,7 @@ The manual way:
 2. Check it: `sha256sum -c kwtsms-whm-1.1.1.tar.gz.sha256`
 3. Unpack it, then run as root inside the folder: `bash install.sh`
 
-The installer copies two files into `/var/cpanel/perl/Cpanel/iContact/Provider/` and compile-checks them. On an upgrade it first copies the two old files to `/var/cpanel/kwtsms-whm/backup-<date>/`, and puts them back if the check fails. Apart from the download in the one-line install, it makes no network calls.
+The installer copies two files into `/var/cpanel/perl/Cpanel/iContact/Provider/` and compile-checks them. On an upgrade it first copies the two old files to `/var/cpanel/kwtsms-whm/backup-<date>/`, and puts them back if the install fails. Apart from the download in the one-line install, it makes no network calls.
 
 ## Verify the download
 
@@ -56,6 +56,7 @@ The release notes and the `kwtsms-whm-1.1.1.tar.gz.sha256` file on the releases 
 
 ```
 gh attestation verify kwtsms-whm-1.1.1.tar.gz --repo kwtsms/kwtsms-whm
+gh attestation verify kwtsms-whm-get.sh --repo kwtsms/kwtsms-whm
 ```
 
 ## Setup
