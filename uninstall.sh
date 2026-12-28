@@ -17,3 +17,10 @@ Left in place on purpose:
   - /var/log/kwtsms-whm.log and /var/cpanel/kwtsms-whm/
 Remove them by hand if you want them gone.
 MSG
+
+# Names only, never the values.
+for f in /etc/wwwacct.conf /etc/wwwacct.conf.shadow; do
+    [ -r "$f" ] || continue
+    found="$(grep -E '^KWTSMS(1USERNAME|2PASSWORD|USERNAME|PASSWORD)( |$)' "$f" | awk '{print $1}' | tr '\n' ' ' || true)"
+    [ -z "$found" ] || printf '\nYour kwtSMS API login is still saved. To remove it, delete these lines from %s: %s\n' "$f" "$found"
+done

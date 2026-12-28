@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1]
+
+- The one-line install takes the newest release. The install script is now a file of the release.
+- Upgrading keeps a dated copy of the two old files in `/var/cpanel/kwtsms-whm/`.
+- `uninstall.sh` names the lines that still hold your API login.
+- Smaller download: the release archives hold only the files a server needs.
+- Bug fixes.
+
 ## [1.1.0]
 
 - One-line install: download `kwtsms-whm-get.sh` and run it as root. It checks the download before installing.

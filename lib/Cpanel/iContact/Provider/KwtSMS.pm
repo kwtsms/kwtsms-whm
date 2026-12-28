@@ -10,7 +10,7 @@ use warnings;
 
 use parent 'Cpanel::iContact::Provider';
 
-our $VERSION = '1.1.0';
+our $VERSION = '1.1.1';
 
 my $API_URL     = 'https://www.kwtsms.com/API/send/';
 my $USER_AGENT  = "kwtsms-whm/$VERSION (cPanel; perl)";
