@@ -16,6 +16,8 @@ All kwtSMS integrations: [kwtsms.com/integrations](https://www.kwtsms.com/integr
 
 kwtSMS delivers to Zain, Ooredoo, STC and Virgin in Kuwait and to more than 200 countries, with your own Sender ID, free API testing and credits that do not expire.
 
+Video, WHM server alerts by SMS: [English](https://youtu.be/TcqxOZjTEYs) | [العربية](https://youtu.be/_jKxbl4gnXk)
+
 ## Features
 
 - A kwtSMS contact type in WHM Contact Manager, with its fields in WHM Basic Setup.
